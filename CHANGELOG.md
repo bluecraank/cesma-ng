@@ -8,6 +8,16 @@ Die Neuigkeiten in der Anwendung werden aus dieser Datei erzeugt.
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-08
+
+### Hinzugefügt
+
+- Datenumzug (Systemeinstellungen, nur Superadmins): Alle Daten der Instanz lassen sich als ZIP-Datei exportieren und auf einem anderen Server wieder einspielen, zum Beispiel beim Umzug auf einen Produktivserver. Mitgenommen werden Benutzer, Rechte, Geräte, Backups, Aufträge und das Protokoll, auf Wunsch auch die Port-Statistik. Passwörter, Schlüssel und Backups sind in der Datei mit einer selbst gewählten Passphrase verschlüsselt. Vor dem Import zeigt die Seite, was die Datei enthält. Der Import ersetzt alle Daten, danach melden sich alle neu an. Auf der Kommandozeile geht das auch: `cesma export` und `cesma import`
+
+### Geändert
+
+- Anmeldeseite: Die Überschrift „Anmelden“ steht jetzt im Anmeldefeld über Benutzername und Passwort statt darüber
+
 ## [0.21.0] - 2026-11-27
 
 ### Hinzugefügt

@@ -8,7 +8,18 @@ from importlib.metadata import version
 from fastapi import APIRouter, FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from app.api.v1 import admin, audit, auth, clients, config, devices, inventory, notifications, org
+from app.api.v1 import (
+    admin,
+    audit,
+    auth,
+    clients,
+    config,
+    data,
+    devices,
+    inventory,
+    notifications,
+    org,
+)
 from app.auth.authenticators import Authenticator, build_authenticator
 from app.core.config import Settings, get_settings
 from app.core.crypto import SecretBox
@@ -55,7 +66,18 @@ def create_app(
         return JSONResponse({"detail": message}, status_code=500)
 
     v1 = APIRouter(prefix="/api/v1")
-    for module in (auth, org, devices, inventory, config, clients, notifications, admin, audit):
+    for module in (
+        auth,
+        org,
+        devices,
+        inventory,
+        config,
+        clients,
+        notifications,
+        admin,
+        audit,
+        data,
+    ):
         v1.include_router(module.router)
 
     @v1.get("/health", tags=["system"])

@@ -746,3 +746,31 @@ class ConsoleIn(BaseModel):
 
 class ConsoleOut(BaseModel):
     output: str
+
+
+# --- Moving an instance (export / import) ----------------------------------------------------
+
+
+class DataExportIn(BaseModel):
+    #: encrypts the secrets inside the file; needed again for the import
+    passphrase: str = Field(min_length=8, max_length=200)
+    #: traffic counters (port statistics): often millions of rows, rebuilt within days
+    include_statistics: bool = False
+
+
+class DataImportIn(BaseModel):
+    upload_id: str
+    passphrase: str = Field(min_length=1, max_length=200)
+
+
+class DataImportPreview(BaseModel):
+    upload_id: str
+    app_version: str
+    created_at: str | None
+    created_by: str
+    statistics: bool
+    schema_revision: str | None
+    current_schema_revision: str | None
+    #: same database schema on both sides: only then the import is possible
+    compatible: bool
+    tables: dict[str, int]

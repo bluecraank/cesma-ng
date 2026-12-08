@@ -36,6 +36,7 @@ export type SiteVlanIn = Schemas['SiteVlanIn']
 export type PortProfile = Schemas['PortProfileOut']
 export type Backup = Schemas['BackupOut']
 export type Job = Schemas['JobOut']
+export type DataImportPreview = Schemas['DataImportPreview']
 export type SshKey = Schemas['SshKeyOut']
 
 export class ApiError extends Error {
@@ -88,7 +89,41 @@ async function errorMessage(response: Response): Promise<string> {
   return response.statusText || `HTTP ${response.status}`
 }
 
+/** POST with a JSON body, the answer is a file: saved under the name the server gives. */
+async function download(path: string, body: unknown, fallbackName: string): Promise<void> {
+  const response = await fetch(`/api/v1${path}`, {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'X-Requested-With': 'cesma', 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+  if (response.status === 401) onUnauthorized()
+  if (!response.ok) throw new ApiError(response.status, await errorMessage(response))
+  const name = /filename="?([^";]+)"?/.exec(response.headers.get('Content-Disposition') ?? '')?.[1] ?? fallbackName
+  const url = URL.createObjectURL(await response.blob())
+  const link = document.createElement('a')
+  link.href = url
+  link.download = name
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+/** POST a file as the request body (no multipart). */
+async function upload<T>(path: string, file: Blob): Promise<T> {
+  const response = await fetch(`/api/v1${path}`, {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'X-Requested-With': 'cesma', 'Content-Type': file.type || 'application/octet-stream' },
+    body: file,
+  })
+  if (response.status === 401) onUnauthorized()
+  if (!response.ok) throw new ApiError(response.status, await errorMessage(response))
+  return (await response.json()) as T
+}
+
 export const api = {
+  download,
+  upload,
   get: <T>(path: string, query?: Query) => request<T>('GET', path, undefined, query),
   post: <T>(path: string, body?: unknown) => request<T>('POST', path, body ?? {}),
   put: <T>(path: string, body: unknown) => request<T>('PUT', path, body),

@@ -125,6 +125,33 @@ docker compose exec api cesma import-legacy \
   - optional die Backups
 - **Was nicht übernommen wird:** Benutzer und Rechte. Jeder meldet sich einmal an, dann vergibt ein Superadmin die Standorte.
 
+### Umzug auf einen anderen Server (Export/Import)
+
+Alle Daten einer Instanz passen in eine ZIP-Datei. Das gilt auch für Benutzer, Rechte, Geräte, Backups, Aufträge und das Protokoll. Diese Datei lässt sich auf einem anderen Server wieder einspielen.
+
+- **In der Oberfläche:** Superadmins finden das unter **Systemeinstellungen → Datenumzug**.
+- **Auf der Kommandozeile:**
+
+  ```bash
+  # alter Server
+  docker compose exec api cesma export /tmp/cesma-export.zip [--with-statistics]
+  docker compose cp api:/tmp/cesma-export.zip .
+
+  # neuer Server (gleiche cesma-ng-Version)
+  docker compose stop worker
+  docker compose cp cesma-export.zip api:/tmp/
+  docker compose exec api cesma import /tmp/cesma-export.zip
+  docker compose start worker
+  ```
+
+Hinweise:
+
+- **Passphrase:** Beim Export wird eine Passphrase festgelegt (mindestens 8 Zeichen). Mit ihr werden Switch-Passwörter, SSH-Schlüssel und Konfigurations-Backups in der Datei verschlüsselt. Ohne sie lässt sich die Datei nicht einspielen. Der neue Server darf einen anderen `CESMA_SECRET_KEY` haben, denn beim Import werden die Daten mit seinem Schlüssel neu verschlüsselt.
+- **Gleiche Version:** Auf beiden Servern muss dieselbe cesma-ng-Version laufen, also mit demselben Datenbankschema. Sonst lehnt der Import die Datei ab.
+- **Daten werden ersetzt:** Der Import ersetzt **alle** Daten des neuen Servers. Danach müssen sich alle neu anmelden. Aufträge, die beim Export noch warteten, werden nicht ausgeführt.
+- **Port-Statistik:** Die Zählerstände für die Port-Statistik sind optional (`--with-statistics`), weil sie sehr groß werden können. Ohne sie baut die Abfrage die Statistik in wenigen Tagen neu auf.
+- **Anmeldung auf dem neuen Server:** Um sich vor dem Import in der Oberfläche anzumelden, hilft notfalls `cesma set-password <benutzer> --superadmin`.
+
 ## Rollen und Rechte
 
 Benutzer bekommen **pro Standort eine Rolle**. Jede Rolle darf den Standort ansehen und Abfragen anstoßen; alles Weitere legen ihre Rechte fest. Rollen werden unter *Systemeinstellungen → Rollen* angelegt.

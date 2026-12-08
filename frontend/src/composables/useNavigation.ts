@@ -1,5 +1,6 @@
 import {
   ArchiveBoxIcon,
+  ArrowsRightLeftIcon,
   BellIcon,
   BuildingOffice2Icon,
   ChartBarIcon,
@@ -78,6 +79,7 @@ export function useNavigation() {
         { to: '/admin/credentials', icon: KeyIcon, label: t('nav.credentials'), show: auth.isSuperadmin },
         { to: '/admin/mac-types', icon: CpuChipIcon, label: t('nav.macTypes'), show: auth.isSuperadmin },
         { to: '/admin/gateways', icon: GlobeAltIcon, label: t('nav.gateways'), show: auth.isSuperadmin },
+        { to: '/admin/data', icon: ArrowsRightLeftIcon, label: t('nav.dataTransfer'), show: auth.isSuperadmin },
       ]
         .filter((item) => item.show),
     },

@@ -1280,6 +1280,67 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/data/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Export Data
+         * @description All data as one ZIP file; secrets in it are encrypted with the given passphrase.
+         */
+        post: operations["export_data_api_v1_data_export_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/data/import/upload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload Import
+         * @description Step 1: the ZIP file as request body. Answers what it contains; nothing is changed yet.
+         */
+        post: operations["upload_import_api_v1_data_import_upload_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/data/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run Import
+         * @description Step 2: replace ALL data of this instance with the uploaded export. Everyone is logged
+         *     out (the sessions belong to the old data); log in again afterwards.
+         */
+        post: operations["run_import_api_v1_data_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -1620,6 +1681,46 @@ export interface components {
             secrets_set: string[];
             /** Ssh Public Key */
             ssh_public_key?: string | null;
+        };
+        /** DataExportIn */
+        DataExportIn: {
+            /** Passphrase */
+            passphrase: string;
+            /**
+             * Include Statistics
+             * @default false
+             */
+            include_statistics: boolean;
+        };
+        /** DataImportIn */
+        DataImportIn: {
+            /** Upload Id */
+            upload_id: string;
+            /** Passphrase */
+            passphrase: string;
+        };
+        /** DataImportPreview */
+        DataImportPreview: {
+            /** Upload Id */
+            upload_id: string;
+            /** App Version */
+            app_version: string;
+            /** Created At */
+            created_at: string | null;
+            /** Created By */
+            created_by: string;
+            /** Statistics */
+            statistics: boolean;
+            /** Schema Revision */
+            schema_revision: string | null;
+            /** Current Schema Revision */
+            current_schema_revision: string | null;
+            /** Compatible */
+            compatible: boolean;
+            /** Tables */
+            tables: {
+                [key: string]: number;
+            };
         };
         /** DetectRequest */
         DetectRequest: {
@@ -5655,6 +5756,94 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Page_AuditEntryOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_data_api_v1_data_export_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataExportIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_import_api_v1_data_import_upload_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataImportPreview"];
+                };
+            };
+        };
+    };
+    run_import_api_v1_data_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataImportIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: {
+                            [key: string]: number;
+                        };
+                    };
                 };
             };
             /** @description Validation Error */

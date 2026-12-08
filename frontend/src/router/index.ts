@@ -82,6 +82,12 @@ export const router = createRouter({
           meta: { superadmin: true },
         },
         {
+          path: 'admin/data',
+          name: 'admin-data',
+          component: () => import('@/views/admin/DataTransferView.vue'),
+          meta: { superadmin: true },
+        },
+        {
           path: 'admin/credentials',
           name: 'admin-credentials',
           component: () => import('@/views/admin/CredentialsView.vue'),

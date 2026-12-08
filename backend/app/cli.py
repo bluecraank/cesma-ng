@@ -79,6 +79,64 @@ async def _import_legacy(db: Database, args: argparse.Namespace) -> None:
         print(f"WARNING {warning}")
 
 
+def _ask_passphrase(repeat: bool) -> str:
+    passphrase = getpass.getpass("Passphrase for the export file: ")
+    if repeat and getpass.getpass("Repeat: ") != passphrase:
+        raise SystemExit("The passphrases do not match")
+    return passphrase
+
+
+async def _export(db: Database, args: argparse.Namespace) -> None:
+    """All data into a ZIP file, e.g. to move the instance to another server."""
+    from pathlib import Path
+
+    from app.core.crypto import SecretBox
+    from app.main import APP_VERSION
+    from app.services.data_transfer import export_data
+
+    settings = get_settings()
+    passphrase = _ask_passphrase(repeat=True)
+    async with db.sessionmaker() as session:
+        manifest = await export_data(
+            session,
+            SecretBox(settings.secret_key.get_secret_value()),
+            Path(args.file),
+            passphrase=passphrase,
+            include_statistics=args.with_statistics,
+            created_by="cli",
+            app_version=APP_VERSION,
+        )
+    rows = sum(manifest["tables"].values())
+    print(f"{args.file}: {rows} rows from {len(manifest['tables'])} tables")
+
+
+async def _import(db: Database, args: argparse.Namespace) -> None:
+    """Replace ALL data with an export (stop the worker first)."""
+    from pathlib import Path
+
+    from app.core.crypto import SecretBox
+    from app.services.data_transfer import import_data, read_manifest
+
+    manifest = read_manifest(Path(args.file))
+    print(
+        f"Export of cesma-ng {manifest.get('app_version')} from {manifest.get('created_at')} "
+        f"by {manifest.get('created_by')}: {sum(manifest['tables'].values())} rows"
+    )
+    question = "ALL data of this instance will be replaced. Type 'yes': "
+    if not args.yes and await asyncio.to_thread(input, question) != "yes":
+        raise SystemExit("Cancelled")
+    passphrase = _ask_passphrase(repeat=False)
+    settings = get_settings()
+    async with db.sessionmaker() as session:
+        counts = await import_data(
+            session, SecretBox(settings.secret_key.get_secret_value()), Path(args.file), passphrase
+        )
+        await session.commit()
+    for table, count in counts.items():
+        print(f"{count:8}  {table}")
+    print("Imported. Everybody has to log in again.")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="cesma")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -96,6 +154,14 @@ def main() -> None:
     imp.add_argument("--app-key", required=True, help="APP_KEY of cesma-on-premise (base64:...)")
     imp.add_argument("--api-user", default="admin", help="API_USERNAME of cesma-on-premise")
     imp.add_argument("--with-backups", action="store_true", help="also import backups")
+    ex = sub.add_parser("export", help="Export all data into a ZIP file (moving servers)")
+    ex.add_argument("file", help="target, e.g. cesma-export.zip")
+    ex.add_argument(
+        "--with-statistics", action="store_true", help="also the traffic counters (large)"
+    )
+    im = sub.add_parser("import", help="Replace ALL data with an export (stop the worker first)")
+    im.add_argument("file")
+    im.add_argument("--yes", action="store_true", help="do not ask for confirmation")
     args = parser.parse_args()
 
     db = Database(get_settings().database_url)
@@ -110,6 +176,10 @@ def main() -> None:
                 await _set_password(db, args.username, args.superadmin)
             elif args.command == "import-legacy":
                 await _import_legacy(db, args)
+            elif args.command == "export":
+                await _export(db, args)
+            elif args.command == "import":
+                await _import(db, args)
         finally:
             await db.dispose()
 

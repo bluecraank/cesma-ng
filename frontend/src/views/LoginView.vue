@@ -35,12 +35,12 @@ async function submit(): Promise<void> {
 
 <template>
   <div class="flex min-h-screen flex-col justify-center px-6 py-12">
-    <div class="mx-auto flex w-full max-w-sm flex-col items-center gap-4">
+    <div class="mx-auto flex w-full max-w-sm justify-center">
       <h1 class="text-gray-900 dark:text-white"><CesmaLogo size="lg" /></h1>
-      <p class="text-sm text-gray-500 dark:text-gray-400">{{ t('login.title') }}</p>
     </div>
 
     <form class="card mx-auto mt-8 w-full max-w-sm space-y-5 p-6 sm:p-8" @submit.prevent="submit">
+      <h2 class="text-center text-lg font-semibold text-gray-900 dark:text-white">{{ t('login.title') }}</h2>
       <div v-if="error" class="flex gap-2 rounded-md bg-red-50 p-3 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-400">
         <ExclamationCircleIcon class="size-5 shrink-0" />
         {{ error }}
