@@ -653,6 +653,28 @@ class OverviewBackupsOut(BaseModel):
     stale: int
 
 
+class OverviewIssueOut(BaseModel):
+    """One problem behind a dashboard figure: a switch, or a port of it."""
+
+    device_id: int
+    device_name: str
+    port_id: int | None = None
+    port: str | None = None
+    description: str = ""
+    #: LLDP neighbour last seen on the port (uplinks)
+    neighbor: str | None = None
+    #: link down since / last successful backup / failed backup at
+    at: UtcDatetime | None = None
+    error: str | None = None
+
+
+class OverviewIssuesOut(BaseModel):
+    uplinks_down: list[OverviewIssueOut]
+    poe_faults: list[OverviewIssueOut]
+    backups_failed: list[OverviewIssueOut]
+    backups_stale: list[OverviewIssueOut]
+
+
 class SiteOverviewOut(BaseModel):
     ports: OverviewPortsOut
     poe: OverviewPoeOut
@@ -661,6 +683,8 @@ class SiteOverviewOut(BaseModel):
     notifications_open: int
     link_changes_24h: int
     backups: OverviewBackupsOut
+    #: what the warnings of the figures are about
+    issues: OverviewIssuesOut
 
 
 class LinkWatchIn(BaseModel):

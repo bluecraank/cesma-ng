@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Cesma NG",
-    "version": "0.23.0"
+    "version": "0.24.0"
   },
   "paths": {
     "/api/v1/auth/login": {
@@ -7119,6 +7119,126 @@
         ],
         "title": "OverviewBackupsOut"
       },
+      "OverviewIssueOut": {
+        "properties": {
+          "device_id": {
+            "type": "integer",
+            "title": "Device Id"
+          },
+          "device_name": {
+            "type": "string",
+            "title": "Device Name"
+          },
+          "port_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Port Id"
+          },
+          "port": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Port"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "default": ""
+          },
+          "neighbor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Neighbor"
+          },
+          "at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "device_id",
+          "device_name"
+        ],
+        "title": "OverviewIssueOut",
+        "description": "One problem behind a dashboard figure: a switch, or a port of it."
+      },
+      "OverviewIssuesOut": {
+        "properties": {
+          "uplinks_down": {
+            "items": {
+              "$ref": "#/components/schemas/OverviewIssueOut"
+            },
+            "type": "array",
+            "title": "Uplinks Down"
+          },
+          "poe_faults": {
+            "items": {
+              "$ref": "#/components/schemas/OverviewIssueOut"
+            },
+            "type": "array",
+            "title": "Poe Faults"
+          },
+          "backups_failed": {
+            "items": {
+              "$ref": "#/components/schemas/OverviewIssueOut"
+            },
+            "type": "array",
+            "title": "Backups Failed"
+          },
+          "backups_stale": {
+            "items": {
+              "$ref": "#/components/schemas/OverviewIssueOut"
+            },
+            "type": "array",
+            "title": "Backups Stale"
+          }
+        },
+        "type": "object",
+        "required": [
+          "uplinks_down",
+          "poe_faults",
+          "backups_failed",
+          "backups_stale"
+        ],
+        "title": "OverviewIssuesOut"
+      },
       "OverviewPoeOut": {
         "properties": {
           "ports": {
@@ -8210,6 +8330,9 @@
           },
           "backups": {
             "$ref": "#/components/schemas/OverviewBackupsOut"
+          },
+          "issues": {
+            "$ref": "#/components/schemas/OverviewIssuesOut"
           }
         },
         "type": "object",
@@ -8220,7 +8343,8 @@
           "vlans",
           "notifications_open",
           "link_changes_24h",
-          "backups"
+          "backups",
+          "issues"
         ],
         "title": "SiteOverviewOut"
       },

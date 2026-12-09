@@ -8,6 +8,12 @@ Die Neuigkeiten in der Anwendung werden aus dieser Datei erzeugt.
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-09
+
+### Geändert
+
+- Dashboard: Die Kacheln mit Warnung („Uplinks down“, „PoE-Fehler“, „Switch ohne aktuelles Backup“) öffnen jetzt eine Liste der Betroffenen statt einer allgemeinen Seite. Dort steht, welcher Uplink an welchem Switch down ist, seit wann und welcher Nachbar dort zuletzt hing. Außerdem zeigt sie, welche Ports einen PoE-Fehler haben und welche Switches kein aktuelles Backup haben, mit dem Datum des letzten Backups oder der Fehlermeldung. Jeder Eintrag führt direkt zum Port oder zum Switch
+
 ## [0.23.0] - 2026-12-09
 
 ### Geändert

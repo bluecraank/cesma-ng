@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { ArrowRightIcon, ExclamationTriangleIcon } from '@heroicons/vue/16/solid'
 import { computed, ref, watch } from 'vue'
+import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { api, type AuditEntry, type AuditPage, type Device, type DeviceStatus } from '@/api/client'
 import type { components } from '@/api/schema'
+import DashboardIssues, { type IssueKind } from '@/components/DashboardIssues.vue'
 import DeviceStatusTag from '@/components/DeviceStatusTag.vue'
 import { useNotify } from '@/composables/useNotify'
 import { useSitesStore } from '@/stores/sites'
@@ -38,6 +40,7 @@ const figures = computed(() => {
       value: `${o.ports.uplinks - o.ports.uplinks_down} / ${o.ports.uplinks}`,
       detail: o.ports.uplinks_down ? t('dashboard.uplinksDown', o.ports.uplinks_down) : t('dashboard.allUp'),
       alert: o.ports.uplinks_down > 0,
+      issues: 'uplinks' as IssueKind,
     },
     {
       key: 'clients',
@@ -53,6 +56,7 @@ const figures = computed(() => {
       detail: o.poe.faults ? t('dashboard.poeFaults', o.poe.faults) : t('dashboard.poeDetail'),
       meter: o.poe.ports ? pct(o.poe.delivering, o.poe.ports) : undefined,
       alert: o.poe.faults > 0,
+      issues: 'poe' as IssueKind,
     },
     {
       key: 'backups',
@@ -66,6 +70,7 @@ const figures = computed(() => {
           .filter(Boolean)
           .join(', ') || t('dashboard.backupsOk'),
       alert: o.backups.failed_24h > 0 || o.backups.stale > 0,
+      issues: 'backups' as IssueKind,
     },
     {
       key: 'notifications',
@@ -90,6 +95,15 @@ const figures = computed(() => {
     },
   ]
 })
+
+// A figure with a warning opens the list of what it is about instead of a page.
+const issueKind = ref<IssueKind | null>(null)
+const issuesOpen = ref(false)
+const issuesMore = computed(() => figures.value.find((f) => f.issues === issueKind.value)?.to ?? { name: 'dashboard' })
+function showIssues(kind: IssueKind): void {
+  issueKind.value = kind
+  issuesOpen.value = true
+}
 
 const STATUSES: { status: DeviceStatus; color: string }[] = [
   { status: 'online', color: 'text-green-600 dark:text-green-400' },
@@ -143,11 +157,12 @@ watch(() => sites.currentId, load, { immediate: true })
     </div>
 
     <div v-if="figures.length" class="grid grid-cols-2 gap-4 md:grid-cols-4">
-      <RouterLink
+      <component
+        :is="f.alert && f.issues ? 'button' : RouterLink"
         v-for="f in figures"
         :key="f.key"
-        :to="f.to"
-        class="card flex flex-col px-5 py-4 transition hover:ring-gray-300 dark:hover:ring-white/20"
+        v-bind="f.alert && f.issues ? { type: 'button', onClick: () => showIssues(f.issues!) } : { to: f.to }"
+        class="card group flex flex-col px-5 py-4 text-left transition hover:ring-gray-300 dark:hover:ring-white/20"
       >
         <p class="text-sm text-gray-500 dark:text-gray-400">{{ t(`dashboard.figures.${f.key}`) }}</p>
         <p class="mt-1 text-2xl font-semibold text-gray-900 tabular-nums dark:text-white">{{ f.value }}</p>
@@ -157,9 +172,12 @@ watch(() => sites.currentId, load, { immediate: true })
         <p class="mt-2 flex items-center gap-1 text-xs" :class="f.alert ? 'text-red-700 dark:text-red-400' : 'text-gray-500 dark:text-gray-400'">
           <ExclamationTriangleIcon v-if="f.alert" class="size-3.5 shrink-0" />
           {{ f.detail }}
+          <span v-if="f.alert && f.issues" class="ml-auto shrink-0 underline-offset-2 group-hover:underline">{{ t('dashboard.issues.show') }}</span>
         </p>
-      </RouterLink>
+      </component>
     </div>
+
+    <DashboardIssues v-if="overview" v-model:open="issuesOpen" :kind="issueKind" :issues="overview.issues" :more="issuesMore" />
 
     <div class="grid gap-6 xl:grid-cols-2">
       <section v-if="problems.length" class="card">

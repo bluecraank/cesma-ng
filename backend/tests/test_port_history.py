@@ -7,6 +7,7 @@ from sqlalchemy import delete, select, update
 
 from app.core.config import Settings
 from app.core.db import utcnow
+from app.domain.switch import PoeStatus
 from app.models import Backup, BackupStatus, FdbEntry, PollTask, Port, PortMacSighting
 from app.services import link_watch
 from app.services.polling import driver_factory_for, poll_device
@@ -214,3 +215,15 @@ async def test_site_overview(alice: AsyncClient, bob: AsyncClient, app, settings
     assert ports["free"] <= ports["total"] - ports["up"]
     assert data["backups"]["stale"] == 1  # the switch has no backup yet
     assert data["notifications_open"] >= 0 and data["clients_active"] >= 0
+    # the warnings name what they are about
+    issues = data["issues"]
+    assert [i["device_id"] for i in issues["backups_stale"]] == [device_id]
+    assert issues["backups_stale"][0]["at"] is None
+    assert len(issues["uplinks_down"]) == ports["uplinks_down"]
+    async with app.state.database.sessionmaker() as db:
+        port = await db.scalar(select(Port).where(Port.device_id == device_id, Port.name == "7"))
+        assert port is not None
+        port.poe = PoeStatus.FAULT
+        await db.commit()
+    issues = (await alice.get(f"/sites/{site}/overview")).json()["issues"]
+    assert [(i["port_id"], i["port"]) for i in issues["poe_faults"]] == [(port.id, "7")]

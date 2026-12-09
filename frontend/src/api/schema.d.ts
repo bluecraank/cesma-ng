@@ -2145,6 +2145,42 @@ export interface components {
             /** Stale */
             stale: number;
         };
+        /**
+         * OverviewIssueOut
+         * @description One problem behind a dashboard figure: a switch, or a port of it.
+         */
+        OverviewIssueOut: {
+            /** Device Id */
+            device_id: number;
+            /** Device Name */
+            device_name: string;
+            /** Port Id */
+            port_id?: number | null;
+            /** Port */
+            port?: string | null;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /** Neighbor */
+            neighbor?: string | null;
+            /** At */
+            at?: string | null;
+            /** Error */
+            error?: string | null;
+        };
+        /** OverviewIssuesOut */
+        OverviewIssuesOut: {
+            /** Uplinks Down */
+            uplinks_down: components["schemas"]["OverviewIssueOut"][];
+            /** Poe Faults */
+            poe_faults: components["schemas"]["OverviewIssueOut"][];
+            /** Backups Failed */
+            backups_failed: components["schemas"]["OverviewIssueOut"][];
+            /** Backups Stale */
+            backups_stale: components["schemas"]["OverviewIssueOut"][];
+        };
         /** OverviewPoeOut */
         OverviewPoeOut: {
             /** Ports */
@@ -2512,6 +2548,7 @@ export interface components {
             /** Link Changes 24H */
             link_changes_24h: number;
             backups: components["schemas"]["OverviewBackupsOut"];
+            issues: components["schemas"]["OverviewIssuesOut"];
         };
         /** SiteRoleOut */
         SiteRoleOut: {
