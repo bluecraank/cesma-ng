@@ -152,6 +152,7 @@ export default {
     untagged: 'Untagged',
     tagged: 'Tagged',
     poe: 'PoE',
+    showClient: 'In der Client-Liste zeigen',
     neighbor: 'Nachbar',
     macs: 'MACs',
     lastChange: 'Letzte Änderung',

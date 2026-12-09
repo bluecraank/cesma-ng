@@ -154,6 +154,7 @@ const en: typeof de = {
     untagged: 'Untagged',
     tagged: 'Tagged',
     poe: 'PoE',
+    showClient: 'Show in the client list',
     neighbor: 'Neighbour',
     macs: 'MACs',
     lastChange: 'Last change',

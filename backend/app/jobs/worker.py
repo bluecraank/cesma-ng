@@ -31,6 +31,10 @@ log = logging.getLogger("cesma.worker")
 START_DELAY = timedelta(seconds=30)
 #: quick jobs (port changes, renames) running at the same time, each on another switch
 QUICK_CONCURRENCY = 4
+#: how often the worker looks for new jobs: a queued change starts within this time
+JOB_TICK = 0.5
+#: how often it looks for due polls and scheduled jobs
+POLL_TICK = 2.0
 
 JobFunc = Callable[[AsyncSession], Awaitable[None]]
 
@@ -83,6 +87,8 @@ class Worker:
         self._job_task: asyncio.Task[None] | None = None
         #: running quick jobs: job id -> switch
         self._quick: dict[int, int | None] = {}
+        #: scheduled jobs running now (by name): each runs once at a time, in the background
+        self._scheduled: set[str] = set()
         self.runtime = Runtime(settings, box)
 
     async def run(self, stop: asyncio.Event) -> None:
@@ -96,16 +102,21 @@ class Worker:
             if job.every is not None:
                 # interval jobs run soon after start (once the first polls are in)
                 job.next_run = now + min(job.every, START_DELAY)
+        loop = asyncio.get_running_loop()
+        next_poll = 0.0
         while not stop.is_set():
             try:
-                await self._schedule_polls()
-                await self._run_due_jobs()
-                await self._start_queued_job()
+                # queued jobs first and often: someone is waiting for them in the UI
                 await self._start_quick_jobs()
+                await self._start_queued_job()
+                if loop.time() >= next_poll:
+                    next_poll = loop.time() + POLL_TICK
+                    await self._schedule_polls()
+                    self._run_due_jobs()
             except Exception:
                 log.exception("Worker loop error")
             with suppress(TimeoutError):
-                await asyncio.wait_for(stop.wait(), timeout=2)
+                await asyncio.wait_for(stop.wait(), timeout=JOB_TICK)
         if self._tasks:
             await asyncio.gather(*self._tasks, return_exceptions=True)
         log.info("Worker stopped")
@@ -179,18 +190,29 @@ class Worker:
                 log.info("Running job %s #%d", job.kind, job.id)
                 await queued_jobs.run_job(db, job, self.runtime)
 
-    async def _run_due_jobs(self) -> None:
+    def _run_due_jobs(self) -> None:
+        """Start the due scheduled jobs in the background. Run inside the loop, a slow one
+        (gateway polling, switch discovery, nightly backup) held up every queued job."""
         now = utcnow()
         for job in self.jobs:
-            if job.next_run is not None and job.next_run <= now:
-                job.schedule_next(now)
-                log.info("Running job %s", job.name)
-                try:
-                    async with self.database.sessionmaker() as db:
-                        await job.func(db)
-                        await db.commit()
-                except Exception:
-                    log.exception("Job %s failed", job.name)
+            if job.next_run is None or job.next_run > now or job.name in self._scheduled:
+                continue
+            job.schedule_next(now)
+            self._scheduled.add(job.name)
+            task = asyncio.create_task(self._run_scheduled(job))
+            self._tasks.add(task)
+            task.add_done_callback(self._tasks.discard)
+
+    async def _run_scheduled(self, job: ScheduledJob) -> None:
+        log.info("Running job %s", job.name)
+        try:
+            async with self.database.sessionmaker() as db:
+                await job.func(db)
+                await db.commit()
+        except Exception:
+            log.exception("Job %s failed", job.name)
+        finally:
+            self._scheduled.discard(job.name)
 
 
 def build_worker(settings: Settings) -> Worker:

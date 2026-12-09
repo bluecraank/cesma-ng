@@ -127,6 +127,15 @@
   .table-wrap {
     @apply max-h-[calc(100dvh-5.5rem)] overflow-auto;
   }
+  /* Long lists (ports of a switch): the table grows with the page, only the page scrolls.
+     On wide screens the header row sticks below the top bar; narrower screens scroll
+     sideways inside the card (no sticky header there). */
+  .table-wrap.table-page {
+    @apply max-h-none overflow-x-auto overflow-y-visible xl:overflow-visible;
+  }
+  .table-page .table thead th {
+    @apply xl:top-16;
+  }
   .table {
     @apply min-w-full divide-y divide-gray-200 text-sm dark:divide-white/10;
   }

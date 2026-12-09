@@ -7,7 +7,7 @@ import { useAuthStore } from './auth'
 
 /** How many recent jobs the task list shows. */
 const LIMIT = 30
-const FAST_MS = 1500 // while something waits or runs
+const FAST_MS = 1000 // while something waits or runs
 const SLOW_MS = 15_000 // otherwise: jobs of other users still show up
 
 type Listener = (job: Job) => void

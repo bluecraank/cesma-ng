@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { RouteLocationRaw } from 'vue-router'
 import { BoltIcon, FunnelIcon, LinkIcon, ChevronDownIcon, ChevronRightIcon, MagnifyingGlassIcon, PauseCircleIcon, PencilSquareIcon, PlayCircleIcon, XMarkIcon } from '@heroicons/vue/20/solid'
 import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -263,6 +264,11 @@ function vlanList(vids: number[], max = 6): string {
 }
 
 const poeBadge = { delivering: 'badge-green', searching: 'badge-gray', disabled: 'badge-gray', fault: 'badge-red' } as const
+
+/** the client list, searched for this MAC address */
+function clientLink(mac: string): RouteLocationRaw {
+  return { name: 'clients', query: { q: mac } }
+}
 </script>
 
 <template>
@@ -317,7 +323,7 @@ const poeBadge = { delivering: 'badge-green', searching: 'badge-gray', disabled:
 
     <p v-if="!ports.length" class="card p-6 text-sm text-gray-500">{{ t('ports.noData') }}</p>
 
-    <div v-else class="card table-wrap">
+    <div v-else class="card table-wrap table-page">
       <table class="table">
         <thead>
           <tr>
@@ -423,7 +429,7 @@ const poeBadge = { delivering: 'badge-green', searching: 'badge-gray', disabled:
                 <button type="button" class="btn-icon" :title="t('change.edit')" @click="edit([p])"><PencilSquareIcon class="size-4" /></button>
               </td>
             </tr>
-            <tr v-if="expanded === p.id" class="bg-gray-50 hover:bg-gray-50 dark:bg-white/[0.02]">
+            <tr v-if="expanded === p.id" class="bg-gray-50 hover:bg-gray-50 dark:bg-white/[0.02] dark:hover:bg-white/[0.02]">
               <td :colspan="canEdit ? 2 : 1" />
               <td :colspan="shownOptional + (canEdit ? 3 : 2)" class="py-3">
                 <div class="grid gap-x-8 gap-y-1 text-xs sm:grid-cols-2 lg:grid-cols-4">
@@ -435,7 +441,9 @@ const poeBadge = { delivering: 'badge-green', searching: 'badge-gray', disabled:
                 <TrafficChart v-if="stats" class="mt-3" :points="stats.points" :speed-mbps="stats.speed_mbps" />
                 <table v-if="macs.length" class="mt-3 text-xs">
                   <tr v-for="m in macs" :key="`${m.vid}-${m.mac_address}`">
-                    <td class="py-0.5 pr-6 font-mono">{{ m.mac_address }}</td>
+                    <td class="py-0.5 pr-6 font-mono">
+                      <RouterLink :to="clientLink(m.mac_address)" class="link" :title="t('ports.showClient')">{{ m.mac_address }}</RouterLink>
+                    </td>
                     <td class="py-0.5 pr-6">VLAN {{ m.vid ?? '?' }}</td>
                     <td class="py-0.5">{{ m.ip_addresses.join(', ') }}</td>
                   </tr>
@@ -461,7 +469,9 @@ const poeBadge = { delivering: 'badge-green', searching: 'badge-gray', disabled:
                     <p class="mb-2 text-xs font-medium text-gray-500">{{ t('history.devices') }}</p>
                     <table v-if="history.devices.length" class="w-full text-xs">
                       <tr v-for="d in history.devices" :key="d.mac_address" class="align-top">
-                        <td class="py-0.5 pr-3 font-mono">{{ d.mac_address }}</td>
+                        <td class="py-0.5 pr-3 font-mono">
+                          <RouterLink :to="clientLink(d.mac_address)" class="link" :title="t('ports.showClient')">{{ d.mac_address }}</RouterLink>
+                        </td>
                         <td class="py-0.5 pr-3">
                           {{ d.hostname || d.ip_address || '' }}
                           <span v-if="d.vendor" class="block text-gray-500" :title="d.vendor">{{ shortVendor(d.vendor) }}</span>

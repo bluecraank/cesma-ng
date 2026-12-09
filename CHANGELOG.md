@@ -8,6 +8,18 @@ Die Neuigkeiten in der Anwendung werden aus dieser Datei erzeugt.
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-09
+
+### Geändert
+
+- Switch-Seite, Reiter „Ports“: Die Port-Liste hat keine eigene Bildlaufleiste mehr. Sie ist so lang wie nötig, und nur die Seite scrollt. Auf breiten Bildschirmen bleibt die Kopfzeile beim Scrollen unter der oberen Leiste stehen
+- Port-Details: Die MAC-Adressen der Geräte am Port, aktuell und im Verlauf, sind Links. Sie öffnen die Client-Liste mit der Suche nach dieser MAC-Adresse
+- Aufträge starten deutlich schneller. Der Hintergrunddienst schaut jetzt jede halbe Sekunde nach neuen Aufträgen statt alle zwei Sekunden. Geplante Aufgaben wie die Gateway-Abfrage, die Switch-Suche oder das nächtliche Backup halten Aufträge nicht mehr auf, denn sie laufen jetzt nebenher. Die Auftragsleiste fragt bei laufenden Aufträgen jede Sekunde nach dem Stand
+
+### Behoben
+
+- Port-Details im Dark Mode: Die aufgeklappten Details wurden beim Darüberfahren mit der Maus weiß
+
 ## [0.22.0] - 2026-12-08
 
 ### Hinzugefügt
